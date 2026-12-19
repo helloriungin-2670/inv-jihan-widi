@@ -1,0 +1,22 @@
+export const wedding={
+ theme:'Wedding Embroidery Classic',demo:false,
+ url:'https://jihan-widi.riungin.my.id',
+ groom:{nickname:'Jihan',fullName:'Muh. Jihan Panani',father:'Alm. Bapak Hatatan',mother:'Ibu Dewi Warastuti'},
+ bride:{nickname:'Widi',fullName:'Widi Ayuni Maulidia',father:'Bapak H. Ahyadi',mother:'Ibu Yuyum'},
+ date:'2027-01-17',start:'2027-01-17T08:00:00+07:00',end:'2027-01-17T14:00:00+07:00',
+ venue:'Gedung MIS Al-Khoeriyah',
+ address:'Kp. Pasir Malang RT 004 RW 004, Sukamaju, Cibeber, Kabupaten Cianjur',
+ mapUrl:'https://maps.app.goo.gl/VWsu9aDx2PwZqs5G7',
+ bank:'Blu BCA / BCA Digital',account:'007243967241',accountHolder:'Widi Ayuni Maulidia',
+ accounts:[
+  {bank:'Blu BCA / BCA Digital',account:'007243967241',holder:'Widi Ayuni Maulidia'},
+  {bank:'Bank BSI',account:'7376549164',holder:'Muh. Jihan Panani'}
+ ],
+ rsvpEndpoint:''
+};
+export const photos=[
+ {src:'assets/gallery-1.webp?v=20261219',alt:'Potret kebersamaan Jihan dan Widi'},
+ {src:'assets/gallery-2.webp?v=20261219',alt:'Momen hangat Jihan dan Widi dalam doa'},
+ {src:'assets/gallery-3.webp?v=20261219',alt:'Potret Jihan dan Widi menuju hari bahagia'}
+];
+export const sampleWishes=[];
