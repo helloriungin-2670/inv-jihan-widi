@@ -1,4 +1,4 @@
-import {wedding,photos,sampleWishes} from './data.js?v=20261219';
+import {wedding,photos,sampleWishes} from './data.js?v=20261222';
 import './scroll-motion.js';
 const $=selector=>document.querySelector(selector);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -6,7 +6,7 @@ const cover=$('#cover'),main=$('#invitation'),scene=$('#keepsake-scene'),musicTo
 const RSVP_ENDPOINT=wedding.rsvpEndpoint||'';
 let isOpen=false,toastTimer,lightboxIndex=0,lastPhotoTrigger,visibleWishes=5;
 
-const bgAudio=new Audio('./assets/honey-bee.m4a');
+const bgAudio=new Audio('./assets/honey-bee-orchestral.mp3?v=20261222');
 bgAudio.loop=true;bgAudio.volume=0.5;bgAudio.preload='metadata';
 let musicStarted=false,musicUserPaused=false,musicAutoPaused=false;
 function syncMusicButton(){if(!musicToggle)return;const playing=!bgAudio.paused&&!bgAudio.muted;musicToggle.hidden=!musicStarted;musicToggle.setAttribute('aria-pressed',String(playing));musicToggle.setAttribute('aria-label',playing?'Matikan musik':'Aktifkan musik');musicToggle.textContent=playing?'♪':'✕'}
@@ -81,7 +81,7 @@ document.querySelectorAll('.calendar-action').forEach(button=>button.addEventLis
   dates:'20270117T010000Z/20270117T070000Z',
   ctz:'Asia/Jakarta',
   location:`${wedding.venue}, ${wedding.address}`,
-  details:`Pernikahan Muh. Jihan Panani & Widi Ayuni Maulidia. Akad Nikah: 08.00 WIB – Selesai | Resepsi: 10.00 WIB – Selesai.`
+  details:`Pernikahan Muh. Jihan Panani & Widi Ayuni Maulidia. Akad Nikah: 08.00 WIB | Resepsi: 10.00 WIB s/d Selesai.`
  }).forEach(([key,value])=>url.searchParams.set(key,value));
  window.open(url.href,'_blank','noopener,noreferrer');
 }));
@@ -97,26 +97,27 @@ const copyFallback=text=>{
 document.querySelectorAll('.copy-account,#copy-account').forEach(btn=>{
  let copyTimer;
  btn.addEventListener('click',async()=>{
-  const acc=btn.dataset.account||wedding.account||'';
-  if(!acc)return;
+  const isAddress=btn.dataset.copyType==='address';
+  const text=btn.dataset.copy||btn.dataset.account||wedding.account||'';
+  if(!text)return;
   let copied=false;
   if(navigator.clipboard&&navigator.clipboard.writeText){
    try{
     copied=await Promise.race([
-     navigator.clipboard.writeText(acc).then(()=>true).catch(()=>false),
+     navigator.clipboard.writeText(text).then(()=>true).catch(()=>false),
      new Promise(r=>setTimeout(()=>r(false),300))
     ]);
    }catch{copied=false}
   }
-  if(!copied)copied=copyFallback(acc);
+  if(!copied)copied=copyFallback(text);
   const label=btn.querySelector('span');
   if(label){
    if(!label.dataset.defaultText)label.dataset.defaultText=label.textContent;
    clearTimeout(copyTimer);
    label.textContent='Tersalin';
-   copyTimer=setTimeout(()=>{label.textContent=label.dataset.defaultText||'Salin Nomor'},2400);
+   copyTimer=setTimeout(()=>{label.textContent=label.dataset.defaultText||(isAddress?'Salin Alamat':'Salin Nomor')},2400);
   }
-  showToast(copied?'Nomor rekening berhasil disalin.':'Nomor rekening: '+acc);
+  showToast(copied?(isAddress?'Alamat pengiriman berhasil disalin.':'Nomor rekening berhasil disalin.'):text);
  });
 });
 

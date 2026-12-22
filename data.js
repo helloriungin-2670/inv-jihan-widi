@@ -2,7 +2,7 @@ export const wedding={
  theme:'Wedding Embroidery Classic',demo:false,
  url:'https://jihan-widi.riungin.my.id',
  groom:{nickname:'Jihan',fullName:'Muh. Jihan Panani',father:'Alm. Bapak Hatatan',mother:'Ibu Dewi Warastuti'},
- bride:{nickname:'Widi',fullName:'Widi Ayuni Maulidia',father:'Bapak H. Ahyadi',mother:'Ibu Yuyum'},
+ bride:{nickname:'Widi',fullName:'Widi Ayuni Maulidia',father:'Bapak H. Ahyadi',mother:'Ibu N. Yuyum'},
  date:'2027-01-17',start:'2027-01-17T08:00:00+07:00',end:'2027-01-17T14:00:00+07:00',
  venue:'Gedung MIS Al-Khoeriyah',
  address:'Kp. Pasir Malang RT 004 RW 004, Sukamaju, Cibeber, Kabupaten Cianjur',
@@ -10,8 +10,12 @@ export const wedding={
  bank:'Blu BCA / BCA Digital',account:'007243967241',accountHolder:'Widi Ayuni Maulidia',
  accounts:[
   {bank:'Blu BCA / BCA Digital',account:'007243967241',holder:'Widi Ayuni Maulidia'},
-  {bank:'Bank BSI',account:'7376549164',holder:'Muh. Jihan Panani'}
+  {bank:'Bank Syariah Indonesia (BSI)',account:'7376549164',holder:'Muh. Jihan Panani'}
  ],
+ giftAddress:{
+  recipient:'Muh. Jihan Panani',
+  address:'Jalan Sukapura No. 14, RT.3/RW.6, Kelurahan Sukapura, Dayeuhkolot, Kab. Bandung, Jawa Barat, 40353'
+ },
  rsvpEndpoint:''
 };
 export const photos=[

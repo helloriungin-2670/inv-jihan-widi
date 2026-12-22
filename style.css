@@ -379,11 +379,31 @@
 .gift-section.paper .flourish {
   margin: 44px auto 0;
 }
+.gift-address-wrap {
+  position: relative;
+  z-index: 1;
+  max-width: 440px;
+  margin: 22px auto 0;
+}
+.gift-section.paper .gift-address-card .gift-recipient {
+  font-size: clamp(20px, 4.6vw, 24px);
+  letter-spacing: 0.02em;
+}
+.gift-section.paper .gift-address-card .gift-address-text {
+  font-size: 12.5px;
+  line-height: 1.75;
+  max-width: 440px;
+  margin: 10px auto 20px;
+}
 @media (min-width: 700px) {
   .bank-cards {
     grid-template-columns: 1fr 1fr;
     max-width: 740px;
     gap: 26px;
+  }
+  .gift-address-wrap {
+    max-width: 740px;
+    margin-top: 26px;
   }
 }
 
