@@ -16,7 +16,7 @@ export const wedding={
   recipient:'Muh. Jihan Panani',
   address:'Jalan Sukapura No. 14, RT.3/RW.6, Kelurahan Sukapura, Dayeuhkolot, Kab. Bandung, Jawa Barat, 40353'
  },
- rsvpEndpoint:''
+ rsvpEndpoint:'https://script.google.com/macros/s/AKfycbxMjx_ZEN0tLhMS-zV_BUWMTysz4cV_wjgWojTKH1YhBpLoETK4x_uZ5y9pH1Fp1Y0Z/exec'
 };
 export const photos=[
  {src:'assets/gallery-1.webp?v=20261219',alt:'Potret kebersamaan Jihan dan Widi'},

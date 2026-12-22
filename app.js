@@ -1,4 +1,4 @@
-import {wedding,photos,sampleWishes} from './data.js?v=20261222';
+import {wedding,photos,sampleWishes} from './data.js?v=20261222b';
 import './scroll-motion.js';
 const $=selector=>document.querySelector(selector);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -24,10 +24,20 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseMusicF
 if(musicToggle){musicToggle.addEventListener('click',()=>{if(bgAudio.paused||bgAudio.muted){musicStarted=true;musicUserPaused=false;musicAutoPaused=false;bgAudio.muted=false;const p=bgAudio.play();if(p&&p.catch)p.catch(()=>{})}else{musicUserPaused=true;musicAutoPaused=false;bgAudio.pause()}syncMusicButton()})}
 
 const storageKey='inv-jihan-widi:rsvp:v1';
+const wishesCacheKey='inv-jihan-widi:wishes:v1';
 let savedResponse=null,remoteWishes=null;
 try{const parsed=JSON.parse(localStorage.getItem(storageKey)||'null');if(parsed&&typeof parsed.name==='string')savedResponse=parsed}catch{}
-const guest=new URLSearchParams(location.search).get('to')?.trim();
-if(guest){$('#cover-guest').textContent=guest;$('#guest-name').value=guest}
+try{const cached=JSON.parse(localStorage.getItem(wishesCacheKey)||'null');if(Array.isArray(cached))remoteWishes=cached}catch{}
+
+const params=new URLSearchParams(location.search);
+const guestParam=params.get('to')?.trim()||'';
+const uidParam=params.get('uid')?.trim()||'';
+let originalGuestName=guestParam;
+
+if(guestParam){
+ $('#cover-guest').textContent=guestParam;
+ $('#guest-name').value=guestParam;
+}
 
 const revealObserver=new IntersectionObserver(entries=>{for(const entry of entries){if(entry.isIntersecting){entry.target.classList.add('is-visible');revealObserver.unobserve(entry.target)}}},{threshold:.08,rootMargin:'0px 0px -30px 0px'});
 function showToast(message){clearTimeout(toastTimer);$('#toast').textContent=message;$('#toast').classList.add('is-visible');toastTimer=setTimeout(()=>$('#toast').classList.remove('is-visible'),3500)}
@@ -130,8 +140,47 @@ $('#photo-dialog').addEventListener('close',()=>lastPhotoTrigger?.focus({prevent
 
 function syncAttendance(){const attending=$('input[name="attendance"]:checked').value==='yes';$('#guest-count-field').hidden=!attending;$('#guest-count').disabled=!attending}
 document.querySelectorAll('input[name="attendance"]').forEach(input=>input.addEventListener('change',syncAttendance));
-function prefill(response){$('#guest-name').value=response.name;$('input[name="attendance"][value="'+(response.attendance==='no'?'no':'yes')+'"]').checked=true;$('#guest-count').value=String(Math.min(4,Math.max(1,Number(response.pax||1))));$('#guest-message').value=response.message||'';syncAttendance()}
-if(savedResponse){prefill(savedResponse);if(guest)$('#guest-name').value=guest}
+
+function prefill(response){
+ $('#guest-name').value=response.wishName||response.name||'';
+ $('input[name="attendance"][value="'+(response.attendance==='no'?'no':'yes')+'"]').checked=true;
+ $('#guest-count').value=String(Math.min(4,Math.max(1,Number(response.pax||1))));
+ $('#guest-message').value=response.message||'';
+ syncAttendance();
+}
+if(savedResponse&&(!uidParam||savedResponse.uid===uidParam)){
+ prefill(savedResponse);
+ if(guestParam&&!savedResponse.wishName)$('#guest-name').value=guestParam;
+}
+
+async function lookupGuestByUid(uid){
+ if(!RSVP_ENDPOINT||!uid)return;
+ try{
+  const sep=RSVP_ENDPOINT.includes('?')?'&':'?';
+  const res=await fetch(`${RSVP_ENDPOINT}${sep}uid=${encodeURIComponent(uid)}&_t=${Date.now()}`,{method:'GET',cache:'no-store',headers:{Accept:'application/json'}});
+  if(!res.ok)return;
+  const data=await res.json();
+  if(!data||!data.found)return;
+  const officialName=(data.officialName||data.guestName||data.name||'').trim();
+  if(officialName){
+   originalGuestName=officialName;
+   $('#cover-guest').textContent=officialName;
+  }
+  const formName=(data.wishName||'').trim()||officialName;
+  if(formName)$('#guest-name').value=formName;
+  if(data.attendance==='attending'||data.attendance==='not_attending'){
+   $('input[name="attendance"][value="'+(data.attendance==='not_attending'?'no':'yes')+'"]').checked=true;
+   syncAttendance();
+  }
+  if(data.pax||data.guestCount){
+   const p=Number(data.pax||data.guestCount);
+   if(p>=1&&p<=4)$('#guest-count').value=String(p);
+  }
+  if(typeof data.message==='string'&&data.message.trim()){
+   $('#guest-message').value=data.message.trim();
+  }
+ }catch(err){console.warn('Guest UID lookup failed:',err)}
+}
 
 function renderWishes(){
  const source=Array.isArray(remoteWishes)?remoteWishes:[...(savedResponse?.message?[savedResponse]:[]),...sampleWishes];
@@ -152,7 +201,7 @@ function renderWishes(){
   const head=document.createElement('div');
   head.className='wish-heading';
   const name=document.createElement('h4');
-  name.textContent=(row.name||'Tamu').trim();
+  name.textContent=((row.wishName&&String(row.wishName).trim())||row.displayName||row.name||'Tamu').trim();
   head.append(name);
   if(row.date){
    const d=new Date(row.date);
@@ -170,7 +219,35 @@ function renderWishes(){
  }
  $('#more-wishes').hidden=rows.length<=visibleWishes;
 }
+
+async function fetchRemoteWishes(){
+ if(!RSVP_ENDPOINT){renderWishes();return}
+ try{
+  const sep=RSVP_ENDPOINT.includes('?')?'&':'?';
+  const res=await fetch(`${RSVP_ENDPOINT}${sep}_t=${Date.now()}`,{method:'GET',cache:'no-store',headers:{Accept:'application/json'}});
+  if(!res.ok)return;
+  const rawList=await res.json();
+  if(!Array.isArray(rawList))return;
+  const mapped=rawList.map(item=>({
+   uid:item.uid||item.id||'',
+   name:((item.wishName&&String(item.wishName).trim())||item.name||item.guestName||'Tamu').trim(),
+   message:String(item.message||item.rsvp_message||'').trim(),
+   date:item.createdAt||item.created_at||'',
+   attendance:(item.rsvpStatus==='attending'||item.attendance==='yes')?'yes':'no'
+  })).filter(item=>item.message.length>0);
+  remoteWishes=mapped;
+  try{localStorage.setItem(wishesCacheKey,JSON.stringify(mapped))}catch{}
+  renderWishes();
+ }catch(err){
+  console.warn('Could not fetch wishes from Google Sheet:',err);
+  renderWishes();
+ }
+}
+
 renderWishes();
+fetchRemoteWishes();
+if(uidParam)lookupGuestByUid(uidParam);
+
 $('#more-wishes').addEventListener('click',()=>{visibleWishes+=5;renderWishes()});
 
 $('#rsvp-form').addEventListener('submit',async event=>{
@@ -179,41 +256,85 @@ $('#rsvp-form').addEventListener('submit',async event=>{
  if(!form.reportValidity())return;
  const submit=form.querySelector('button[type="submit"]');
  if(submit.disabled)return;
- const values=new FormData(form);
- const response={
-  name:String(values.get('name')||'').trim(),
-  attendance:values.get('attendance')==='no'?'no':'yes',
-  pax:values.get('attendance')==='no'?1:Number(values.get('pax')||1),
-  message:String(values.get('message')||'').trim(),
-  date:new Date().toISOString()
- };
- if(!response.name){$('#guest-name').focus();return}
- submit.disabled=true;submit.textContent='Mengirim…';
 
+ const values=new FormData(form);
+ const currentName=String(values.get('name')||'').trim();
+ const attendance=values.get('attendance')==='no'?'no':'yes';
+ const attending=attendance==='yes';
+ const pax=attending?Number(values.get('pax')||1):0;
+ const message=String(values.get('message')||'').trim();
+
+ if(!currentName){$('#guest-name').focus();return}
+
+ submit.disabled=true;
+ submit.textContent='Mengirim…';
+
+ const officialName=(originalGuestName||guestParam||'').trim();
+ const isNameChanged=Boolean(officialName&&officialName.toLowerCase()!==currentName.toLowerCase());
+ const activeUid=uidParam||(savedResponse?.uid&&(!officialName||savedResponse.originalName===officialName)?savedResponse.uid:undefined);
+
+ const payload={
+  uid:activeUid,
+  name:officialName||currentName,
+  guestName:officialName||currentName,
+  wishName:isNameChanged?currentName:'',
+  senderName:currentName,
+  attendance,
+  rsvpStatus:attending?'attending':'not_attending',
+  guestCount:pax,
+  guest_count:pax,
+  pax,
+  message,
+  rsvp_message:message
+ };
+
+ let returnedUid=activeUid||'';
  if(RSVP_ENDPOINT){
   try{
-   const res=await fetch(RSVP_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(response)});
-   if(!res.ok)throw new Error('HTTP '+res.status);
+   const res=await fetch(RSVP_ENDPOINT,{
+    method:'POST',
+    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify(payload)
+   });
+   if(!res.ok)throw new Error(`HTTP ${res.status}`);
+   const result=await res.json().catch(()=>({status:'success'}));
+   if(result&&result.status==='error')throw new Error(result.message||'Gagal menyimpan RSVP');
+   if(result?.data?.uid)returnedUid=String(result.data.uid);
   }catch(err){
-   console.error('RSVP failed:',err);
-   showToast('Gagal mengirim konfirmasi. Silakan coba lagi.');
-   submit.disabled=false;submit.textContent='Kirim Konfirmasi';
+   console.error('RSVP POST failed:',err);
+   showToast('Gagal mengirim konfirmasi. Mohon periksa koneksi dan coba lagi.');
+   submit.disabled=false;
+   submit.textContent='Kirim Konfirmasi';
    return;
   }
- }else{
-  await new Promise(resolve=>setTimeout(resolve,350));
  }
 
+ const response={
+  uid:returnedUid,
+  name:officialName||currentName,
+  originalName:officialName||currentName,
+  wishName:isNameChanged?currentName:'',
+  displayName:currentName,
+  attendance,
+  pax:attending?pax:1,
+  message,
+  date:new Date().toISOString()
+ };
  savedResponse=response;
  try{localStorage.setItem(storageKey,JSON.stringify(response))}catch{}
- renderWishes();
- $('#success-name').textContent=response.name;
- $('#success-message').textContent=response.attendance==='yes'
+
+ await fetchRemoteWishes();
+
+ $('#success-name').textContent=currentName;
+ $('#success-message').textContent=attending
   ?'Kami sangat berbahagia dapat merayakan hari istimewa ini bersama Anda. Sampai jumpa di Cianjur!'
   :'Terima kasih telah mengabarkan. Doa dan restu Anda sangat berarti bagi kami.';
- form.hidden=true;$('#rsvp-success').hidden=false;$('#rsvp-success').focus({preventScroll:true});
+ form.hidden=true;
+ $('#rsvp-success').hidden=false;
+ $('#rsvp-success').focus({preventScroll:true});
  showToast('Terima kasih! Konfirmasi kehadiran & ucapan Anda telah tersimpan.');
- submit.disabled=false;submit.textContent='Kirim Konfirmasi';
+ submit.disabled=false;
+ submit.textContent='Kirim Konfirmasi';
 });
 $('#edit-rsvp').addEventListener('click',()=>{$('#rsvp-success').hidden=true;$('#rsvp-form').hidden=false;$('#guest-name').focus({preventScroll:true})});
 
