@@ -1,1 +1,343 @@
-"use strict";import{wedding as g,photos as x,sampleWishes as oe}from"./data.js?v=20261222b";import"./scroll-motion.js";const t=e=>document.querySelector(e),R=matchMedia("(prefers-reduced-motion: reduce)").matches,u=t("#cover"),P=t("#invitation"),L=t("#keepsake-scene"),v=t("#music-toggle"),m=g.rsvpEndpoint||"";let $=!1,z,p=0,j,q=5;const o=new Audio("./assets/honey-bee-orchestral.mp3?v=20261222");o.loop=!0,o.volume=.5,o.preload="none";let N=!1,b=!1,f=!1;function M(){if(!v)return;const e=!o.paused&&!o.muted;v.hidden=!N,v.setAttribute("aria-pressed",String(e)),v.setAttribute("aria-label",e?"Matikan musik":"Aktifkan musik"),v.textContent=e?"\u266A":"\u2715"}function _(){return document.hidden||typeof document.hasFocus=="function"&&!document.hasFocus()}function F(){o.paused||(f=!b&&!o.muted,o.pause())}function U(){if(!(!N||b||!f||_())&&(f=!1,o.paused&&!o.muted)){const e=o.play();e&&e.catch&&e.catch(()=>{})}}function H(){if(N)return;if(N=!0,b=!1,f=!1,o.muted=!1,M(),_()){f=!0;return}const e=o.play();e&&e.then&&e.then(()=>{_()&&(f=!b&&!o.muted,o.pause())}).catch(()=>{})}o.addEventListener("play",M),o.addEventListener("pause",M),window.addEventListener("blur",()=>{document.activeElement&&document.activeElement.tagName==="IFRAME"||F()}),window.addEventListener("pagehide",F),window.addEventListener("focus",U),window.addEventListener("pageshow",U),document.addEventListener("visibilitychange",()=>{document.hidden?F():U()}),v&&v.addEventListener("click",()=>{if(o.paused||o.muted){N=!0,b=!1,f=!1,o.muted=!1;const e=o.play();e&&e.catch&&e.catch(()=>{})}else b=!0,f=!1,o.pause();M()});const Q="inv-jihan-widi:rsvp:v1",X="inv-jihan-widi:wishes:v1";let l=null,I=null;try{const e=JSON.parse(localStorage.getItem(Q)||"null");e&&typeof e.name=="string"&&(l=e)}catch{}try{const e=JSON.parse(localStorage.getItem(X)||"null");Array.isArray(e)&&(I=e)}catch{}const Y=new URLSearchParams(location.search),y=Y.get("to")?.trim()||"",T=Y.get("uid")?.trim()||"";let ee=y;y&&(t("#cover-guest").textContent=y,t("#guest-name").value=y);const te=new IntersectionObserver(e=>{for(const n of e)n.isIntersecting&&(n.target.classList.add("is-visible"),te.unobserve(n.target))},{threshold:.08,rootMargin:"0px 0px -30px 0px"});function W(e){clearTimeout(z),t("#toast").textContent=e,t("#toast").classList.add("is-visible"),z=setTimeout(()=>t("#toast").classList.remove("is-visible"),3500)}let w=0,J=!1;const D=e=>new Promise(n=>setTimeout(n,e));async function O(e=!1){J||(J=!0,P.inert=!1,P.removeAttribute("aria-hidden"),P.tabIndex=-1,P.focus({preventScroll:!0}),document.body.classList.remove("is-closed"),u.classList.add("is-open"),u.dataset.phase="hero",t("#skip-opening").hidden=!0,document.querySelectorAll(".reveal").forEach(n=>te.observe(n)),setTimeout(()=>{u.hidden=!0},e||R?20:800),requestAnimationFrame(()=>{L.classList.add("is-revealed")}))}let ae=0;async function re(){if($)return;$=!0,ae=Date.now();const e=++w;if(H(),t("#open-invitation").disabled=!0,u.classList.add("is-opening"),u.dataset.phase="opening",R){O(!0);return}t("#skip-opening").hidden=!1,await D(850),e===w&&(u.classList.add("is-letter-visible"),t("#cover-letter").removeAttribute("aria-hidden"),await D(750),e===w&&(u.dataset.phase="letter",await D(600),e===w&&(u.classList.add("is-fading-black"),u.dataset.phase="black",await D(500),e===w&&O())))}function ce(e){e.target.closest("#skip-opening")||($?!J&&Date.now()-ae>400&&(w++,u.classList.add("is-fading-black"),O(!0)):re())}u.addEventListener("click",ce),t("#skip-opening").addEventListener("click",e=>{e.stopPropagation(),H(),w++,u.classList.add("is-fading-black"),O(!0)}),t("#replay-keepsake").addEventListener("click",()=>{R||(L.classList.add("is-resetting"),L.classList.remove("is-revealed"),requestAnimationFrame(()=>requestAnimationFrame(()=>{L.classList.remove("is-resetting"),L.classList.add("is-revealed")})))});function ne(){const e=Math.max(0,new Date(g.start).getTime()-Date.now()),n=Math.floor(e/1e3),i={days:Math.floor(n/86400),hours:Math.floor(n/3600)%24,minutes:Math.floor(n/60)%60,seconds:n%60};Object.entries(i).forEach(([a,s])=>t("#count-"+a).textContent=String(s).padStart(2,"0"))}ne();const de=setInterval(ne,1e3);window.addEventListener("pagehide",()=>clearInterval(de),{once:!0}),document.querySelectorAll(".calendar-action").forEach(e=>e.addEventListener("click",()=>{const n=new URL("https://calendar.google.com/calendar/render");Object.entries({action:"TEMPLATE",text:`Pernikahan ${g.groom.nickname} & ${g.bride.nickname}`,dates:"20270117T010000Z/20270117T070000Z",ctz:"Asia/Jakarta",location:`${g.venue}, ${g.address}`,details:"Pernikahan Muh. Jihan Panani & Widi Ayuni Maulidia. Akad Nikah: 08.00 WIB | Resepsi: 10.00 WIB s/d Selesai."}).forEach(([i,a])=>n.searchParams.set(i,a)),window.open(n.href,"_blank","noopener,noreferrer")}));const ue=e=>{const n=document.createElement("textarea");n.value=e,n.setAttribute("readonly",""),n.style.position="fixed",n.style.top="-9999px",n.style.opacity="0",document.body.appendChild(n),n.focus(),n.select(),n.setSelectionRange(0,e.length);let i=!1;try{i=document.execCommand("copy")}catch{}return document.body.removeChild(n),i};document.querySelectorAll(".copy-account,#copy-account").forEach(e=>{let n;e.addEventListener("click",async()=>{const i=e.dataset.copyType==="address",a=e.dataset.copy||e.dataset.account||g.account||"";if(!a)return;let s=!1;if(navigator.clipboard&&navigator.clipboard.writeText)try{s=await Promise.race([navigator.clipboard.writeText(a).then(()=>!0).catch(()=>!1),new Promise(c=>setTimeout(()=>c(!1),300))])}catch{s=!1}s||(s=ue(a));const r=e.querySelector("span");r&&(r.dataset.defaultText||(r.dataset.defaultText=r.textContent),clearTimeout(n),r.textContent="Tersalin",n=setTimeout(()=>{r.textContent=r.dataset.defaultText||(i?"Salin Alamat":"Salin Nomor")},2400)),W(s?i?"Alamat pengiriman berhasil disalin.":"Nomor rekening berhasil disalin.":a)})});function A(e){p=(e+x.length)%x.length,t("#lightbox-photo").src=x[p].src,t("#lightbox-photo").alt=x[p].alt,t("#photo-count").textContent=`${p+1} / ${x.length}`}document.querySelectorAll("[data-photo]").forEach(e=>e.addEventListener("click",()=>{j=e,A(Number(e.dataset.photo)),t("#photo-dialog").showModal()}));function le(){t("#photo-dialog").close(),j?.focus({preventScroll:!0})}t("#close-photo").addEventListener("click",le),t("#prev-photo").addEventListener("click",()=>A(p-1)),t("#next-photo").addEventListener("click",()=>A(p+1)),t("#photo-dialog").addEventListener("keydown",e=>{e.key==="ArrowLeft"&&(e.preventDefault(),A(p-1)),e.key==="ArrowRight"&&(e.preventDefault(),A(p+1))}),t("#photo-dialog").addEventListener("close",()=>j?.focus({preventScroll:!0}));function G(){const e=t('input[name="attendance"]:checked').value==="yes";t("#guest-count-field").hidden=!e,t("#guest-count").disabled=!e}document.querySelectorAll('input[name="attendance"]').forEach(e=>e.addEventListener("change",G));function me(e){t("#guest-name").value=e.wishName||e.name||"",t('input[name="attendance"][value="'+(e.attendance==="no"?"no":"yes")+'"]').checked=!0,t("#guest-count").value=String(Math.min(4,Math.max(1,Number(e.pax||1)))),t("#guest-message").value=e.message||"",G()}l&&(!T||l.uid===T)&&(me(l),y&&!l.wishName&&(t("#guest-name").value=y));async function pe(e){if(!(!m||!e))try{const n=m.includes("?")?"&":"?",i=await fetch(`${m}${n}uid=${encodeURIComponent(e)}&_t=${Date.now()}`,{method:"GET",cache:"no-store",headers:{Accept:"application/json"}});if(!i.ok)return;const a=await i.json();if(!a||!a.found)return;const s=(a.officialName||a.guestName||a.name||"").trim();s&&(ee=s,t("#cover-guest").textContent=s);const r=(a.wishName||"").trim()||s;if(r&&(t("#guest-name").value=r),(a.attendance==="attending"||a.attendance==="not_attending")&&(t('input[name="attendance"][value="'+(a.attendance==="not_attending"?"no":"yes")+'"]').checked=!0,G()),a.pax||a.guestCount){const c=Number(a.pax||a.guestCount);c>=1&&c<=4&&(t("#guest-count").value=String(c))}typeof a.message=="string"&&a.message.trim()&&(t("#guest-message").value=a.message.trim())}catch(n){console.warn("Guest UID lookup failed:",n)}}function C(){const n=(Array.isArray(I)?I:[...l?.message?[l]:[],...oe]).filter(a=>a&&typeof a.message=="string"&&a.message.trim().length>0),i=t("#wishes-list");if(i.replaceChildren(),!n.length){const a=document.createElement("p");a.className="wishes-empty",a.textContent="Belum ada ucapan. Jadilah yang pertama mengirimkan doa hangat untuk Jihan & Widi.",i.append(a),t("#more-wishes").hidden=!0;return}for(const a of n.slice(0,q)){const s=document.createElement("article");s.className="wish";const r=document.createElement("div");r.className="wish-heading";const c=document.createElement("h4");if(c.textContent=(a.wishName&&String(a.wishName).trim()||a.displayName||a.name||"Tamu").trim(),r.append(c),a.date){const k=new Date(a.date);if(!Number.isNaN(k.getTime())){const d=document.createElement("time");d.dateTime=a.date,d.textContent=k.toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"}),r.append(d)}}const h=document.createElement("p");h.textContent=a.message,s.append(r,h),i.append(s)}t("#more-wishes").hidden=n.length<=q}async function se(){if(!m){C();return}try{const e=m.includes("?")?"&":"?",n=await fetch(`${m}${e}_t=${Date.now()}`,{method:"GET",cache:"no-store",headers:{Accept:"application/json"}});if(!n.ok)return;const i=await n.json();if(!Array.isArray(i))return;const a=i.map(s=>({uid:s.uid||s.id||"",name:(s.wishName&&String(s.wishName).trim()||s.name||s.guestName||"Tamu").trim(),message:String(s.message||s.rsvp_message||"").trim(),date:s.createdAt||s.created_at||"",attendance:s.rsvpStatus==="attending"||s.attendance==="yes"?"yes":"no"})).filter(s=>s.message.length>0);I=a;try{localStorage.setItem(X,JSON.stringify(a))}catch{}C()}catch(e){console.warn("Could not fetch wishes from Google Sheet:",e),C()}}C(),se(),T&&pe(T),t("#more-wishes").addEventListener("click",()=>{q+=5,C()}),t("#rsvp-form").addEventListener("submit",async e=>{e.preventDefault();const n=e.currentTarget;if(!n.reportValidity())return;const i=n.querySelector('button[type="submit"]');if(i.disabled)return;const a=new FormData(n),s=String(a.get("name")||"").trim(),r=a.get("attendance")==="no"?"no":"yes",c=r==="yes",h=c?Number(a.get("pax")||1):0,k=String(a.get("message")||"").trim();if(!s){t("#guest-name").focus();return}i.disabled=!0,i.textContent="Mengirim\u2026";const d=(ee||y||"").trim(),K=!!(d&&d.toLowerCase()!==s.toLowerCase()),B=T||(l?.uid&&(!d||l.originalName===d)?l.uid:void 0),ie={uid:B,name:d||s,guestName:d||s,wishName:K?s:"",senderName:s,attendance:r,rsvpStatus:c?"attending":"not_attending",guestCount:h,guest_count:h,pax:h,message:k,rsvp_message:k};let V=B||"";if(m)try{const E=await fetch(m,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(ie)});if(!E.ok)throw new Error(`HTTP ${E.status}`);const S=await E.json().catch(()=>({status:"success"}));if(S&&S.status==="error")throw new Error(S.message||"Gagal menyimpan RSVP");S?.data?.uid&&(V=String(S.data.uid))}catch(E){console.error("RSVP POST failed:",E),W("Gagal mengirim konfirmasi. Mohon periksa koneksi dan coba lagi."),i.disabled=!1,i.textContent="Kirim Konfirmasi";return}const Z={uid:V,name:d||s,originalName:d||s,wishName:K?s:"",displayName:s,attendance:r,pax:c?h:1,message:k,date:new Date().toISOString()};l=Z;try{localStorage.setItem(Q,JSON.stringify(Z))}catch{}await se(),t("#success-name").textContent=s,t("#success-message").textContent=c?"Kami sangat berbahagia dapat merayakan hari istimewa ini bersama Anda. Sampai jumpa di Cianjur!":"Terima kasih telah mengabarkan. Doa dan restu Anda sangat berarti bagi kami.",n.hidden=!0,t("#rsvp-success").hidden=!1,t("#rsvp-success").focus({preventScroll:!0}),W("Terima kasih! Konfirmasi kehadiran & ucapan Anda telah tersimpan."),i.disabled=!1,i.textContent="Kirim Konfirmasi"}),t("#edit-rsvp").addEventListener("click",()=>{t("#rsvp-success").hidden=!0,t("#rsvp-form").hidden=!1,t("#guest-name").focus({preventScroll:!0})}),t("#open-invitation").disabled=!1,document.documentElement.dataset.invitationReady="true",window.dispatchEvent(new Event("wedding-ready"));
+import {wedding,photos,sampleWishes} from './data.js?v=20261222b';
+import './scroll-motion.js';
+const $=selector=>document.querySelector(selector);
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cover=$('#cover'),main=$('#invitation'),scene=$('#keepsake-scene'),musicToggle=$('#music-toggle');
+const RSVP_ENDPOINT=wedding.rsvpEndpoint||'';
+let isOpen=false,toastTimer,lightboxIndex=0,lastPhotoTrigger,visibleWishes=5;
+
+const bgAudio=new Audio('./assets/honey-bee-orchestral.mp3?v=20261222');
+bgAudio.loop=true;bgAudio.volume=0.5;bgAudio.preload='none';
+let musicStarted=false,musicUserPaused=false,musicAutoPaused=false;
+function syncMusicButton(){if(!musicToggle)return;const playing=!bgAudio.paused&&!bgAudio.muted;musicToggle.hidden=!musicStarted;musicToggle.setAttribute('aria-pressed',String(playing));musicToggle.setAttribute('aria-label',playing?'Matikan musik':'Aktifkan musik');musicToggle.textContent=playing?'♪':'✕'}
+function isWindowUnfocused(){return document.hidden||(typeof document.hasFocus==='function'&&!document.hasFocus())}
+function pauseMusicForUnfocus(){if(!bgAudio.paused){musicAutoPaused=!musicUserPaused&&!bgAudio.muted;bgAudio.pause()}}
+function resumeMusicOnFocus(){if(!musicStarted||musicUserPaused||!musicAutoPaused||isWindowUnfocused())return;musicAutoPaused=false;if(bgAudio.paused&&!bgAudio.muted){const p=bgAudio.play();if(p&&p.catch)p.catch(()=>{})}}
+function startMusic(){if(musicStarted)return;musicStarted=true;musicUserPaused=false;musicAutoPaused=false;bgAudio.muted=false;syncMusicButton();if(isWindowUnfocused()){musicAutoPaused=true;return}const p=bgAudio.play();if(p&&p.then){p.then(()=>{if(isWindowUnfocused()){musicAutoPaused=!musicUserPaused&&!bgAudio.muted;bgAudio.pause()}}).catch(()=>{})}}
+bgAudio.addEventListener('play',syncMusicButton);
+bgAudio.addEventListener('pause',syncMusicButton);
+window.addEventListener('blur',()=>{if(document.activeElement&&document.activeElement.tagName==='IFRAME')return;pauseMusicForUnfocus()});
+window.addEventListener('pagehide',pauseMusicForUnfocus);
+window.addEventListener('focus',resumeMusicOnFocus);
+window.addEventListener('pageshow',resumeMusicOnFocus);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseMusicForUnfocus();else resumeMusicOnFocus()});
+if(musicToggle){musicToggle.addEventListener('click',()=>{if(bgAudio.paused||bgAudio.muted){musicStarted=true;musicUserPaused=false;musicAutoPaused=false;bgAudio.muted=false;const p=bgAudio.play();if(p&&p.catch)p.catch(()=>{})}else{musicUserPaused=true;musicAutoPaused=false;bgAudio.pause()}syncMusicButton()})}
+
+const storageKey='inv-jihan-widi:rsvp:v1';
+const wishesCacheKey='inv-jihan-widi:wishes:v1';
+let savedResponse=null,remoteWishes=null;
+try{const parsed=JSON.parse(localStorage.getItem(storageKey)||'null');if(parsed&&typeof parsed.name==='string')savedResponse=parsed}catch{}
+try{const cached=JSON.parse(localStorage.getItem(wishesCacheKey)||'null');if(Array.isArray(cached))remoteWishes=cached}catch{}
+
+const params=new URLSearchParams(location.search);
+const guestParam=params.get('to')?.trim()||'';
+const uidParam=params.get('uid')?.trim()||'';
+let originalGuestName=guestParam;
+
+if(guestParam){
+ $('#cover-guest').textContent=guestParam;
+ $('#guest-name').value=guestParam;
+}
+
+const revealObserver=new IntersectionObserver(entries=>{for(const entry of entries){if(entry.isIntersecting){entry.target.classList.add('is-visible');revealObserver.unobserve(entry.target)}}},{threshold:.08,rootMargin:'0px 0px -30px 0px'});
+function showToast(message){clearTimeout(toastTimer);$('#toast').textContent=message;$('#toast').classList.add('is-visible');toastTimer=setTimeout(()=>$('#toast').classList.remove('is-visible'),3500)}
+
+let openingRun=0,hasRevealed=false;
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function revealInvitation(immediate=false){
+ if(hasRevealed)return;hasRevealed=true;
+ main.inert=false;main.removeAttribute('aria-hidden');main.tabIndex=-1;main.focus({preventScroll:true});
+ document.body.classList.remove('is-closed');cover.classList.add('is-open');cover.dataset.phase='hero';
+ $('#skip-opening').hidden=true;
+ document.querySelectorAll('.reveal').forEach(el=>revealObserver.observe(el));
+ setTimeout(()=>{cover.hidden=true},immediate||reduced?20:800);
+ requestAnimationFrame(()=>{scene.classList.add('is-revealed')});
+}
+let openStartTime=0;
+async function openInvitation(){
+ if(isOpen)return;isOpen=true;openStartTime=Date.now();const run=++openingRun;
+ startMusic();
+ $('#open-invitation').disabled=true;cover.classList.add('is-opening');cover.dataset.phase='opening';
+ if(reduced){revealInvitation(true);return}
+ $('#skip-opening').hidden=false;
+ await pause(850);if(run!==openingRun)return;
+ cover.classList.add('is-letter-visible');$('#cover-letter').removeAttribute('aria-hidden');
+ await pause(750);if(run!==openingRun)return;cover.dataset.phase='letter';
+ await pause(600);if(run!==openingRun)return;
+ cover.classList.add('is-fading-black');cover.dataset.phase='black';
+ await pause(500);if(run!==openingRun)return;
+ revealInvitation();
+}
+function handleCoverTap(e){
+ if(e.target.closest('#skip-opening'))return;
+ if(!isOpen){
+  openInvitation();
+ }else if(!hasRevealed&&Date.now()-openStartTime>400){
+  openingRun++;cover.classList.add('is-fading-black');revealInvitation(true);
+ }
+}
+cover.addEventListener('click',handleCoverTap);
+$('#skip-opening').addEventListener('click',e=>{e.stopPropagation();startMusic();openingRun++;cover.classList.add('is-fading-black');revealInvitation(true)});
+$('#replay-keepsake').addEventListener('click',()=>{if(reduced)return;scene.classList.add('is-resetting');scene.classList.remove('is-revealed');requestAnimationFrame(()=>requestAnimationFrame(()=>{scene.classList.remove('is-resetting');scene.classList.add('is-revealed')}))});
+
+function updateCountdown(){const diff=Math.max(0,new Date(wedding.start).getTime()-Date.now()),seconds=Math.floor(diff/1000);const values={days:Math.floor(seconds/86400),hours:Math.floor(seconds/3600)%24,minutes:Math.floor(seconds/60)%60,seconds:seconds%60};Object.entries(values).forEach(([key,value])=>$('#count-'+key).textContent=String(value).padStart(2,'0'))}
+updateCountdown();const countdownTimer=setInterval(updateCountdown,1000);window.addEventListener('pagehide',()=>clearInterval(countdownTimer),{once:true});
+
+document.querySelectorAll('.calendar-action').forEach(button=>button.addEventListener('click',()=>{
+ const url=new URL('https://calendar.google.com/calendar/render');
+ Object.entries({
+  action:'TEMPLATE',
+  text:`Pernikahan ${wedding.groom.nickname} & ${wedding.bride.nickname}`,
+  dates:'20270117T010000Z/20270117T070000Z',
+  ctz:'Asia/Jakarta',
+  location:`${wedding.venue}, ${wedding.address}`,
+  details:`Pernikahan Muh. Jihan Panani & Widi Ayuni Maulidia. Akad Nikah: 08.00 WIB | Resepsi: 10.00 WIB s/d Selesai.`
+ }).forEach(([key,value])=>url.searchParams.set(key,value));
+ window.open(url.href,'_blank','noopener,noreferrer');
+}));
+
+const copyFallback=text=>{
+ const ta=document.createElement('textarea');
+ ta.value=text;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';
+ document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,text.length);
+ let ok=false;try{ok=document.execCommand('copy')}catch{}
+ document.body.removeChild(ta);
+ return ok;
+};
+document.querySelectorAll('.copy-account,#copy-account').forEach(btn=>{
+ let copyTimer;
+ btn.addEventListener('click',async()=>{
+  const isAddress=btn.dataset.copyType==='address';
+  const text=btn.dataset.copy||btn.dataset.account||wedding.account||'';
+  if(!text)return;
+  let copied=false;
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+   try{
+    copied=await Promise.race([
+     navigator.clipboard.writeText(text).then(()=>true).catch(()=>false),
+     new Promise(r=>setTimeout(()=>r(false),300))
+    ]);
+   }catch{copied=false}
+  }
+  if(!copied)copied=copyFallback(text);
+  const label=btn.querySelector('span');
+  if(label){
+   if(!label.dataset.defaultText)label.dataset.defaultText=label.textContent;
+   clearTimeout(copyTimer);
+   label.textContent='Tersalin';
+   copyTimer=setTimeout(()=>{label.textContent=label.dataset.defaultText||(isAddress?'Salin Alamat':'Salin Nomor')},2400);
+  }
+  showToast(copied?(isAddress?'Alamat pengiriman berhasil disalin.':'Nomor rekening berhasil disalin.'):text);
+ });
+});
+
+function showPhoto(index){lightboxIndex=(index+photos.length)%photos.length;$('#lightbox-photo').src=photos[lightboxIndex].src;$('#lightbox-photo').alt=photos[lightboxIndex].alt;$('#photo-count').textContent=`${lightboxIndex+1} / ${photos.length}`}
+document.querySelectorAll('[data-photo]').forEach(button=>button.addEventListener('click',()=>{lastPhotoTrigger=button;showPhoto(Number(button.dataset.photo));$('#photo-dialog').showModal()}));
+function closePhoto(){$('#photo-dialog').close();lastPhotoTrigger?.focus({preventScroll:true})}
+$('#close-photo').addEventListener('click',closePhoto);$('#prev-photo').addEventListener('click',()=>showPhoto(lightboxIndex-1));$('#next-photo').addEventListener('click',()=>showPhoto(lightboxIndex+1));
+$('#photo-dialog').addEventListener('keydown',event=>{if(event.key==='ArrowLeft'){event.preventDefault();showPhoto(lightboxIndex-1)}if(event.key==='ArrowRight'){event.preventDefault();showPhoto(lightboxIndex+1)}});
+$('#photo-dialog').addEventListener('close',()=>lastPhotoTrigger?.focus({preventScroll:true}));
+
+function syncAttendance(){const attending=$('input[name="attendance"]:checked').value==='yes';$('#guest-count-field').hidden=!attending;$('#guest-count').disabled=!attending}
+document.querySelectorAll('input[name="attendance"]').forEach(input=>input.addEventListener('change',syncAttendance));
+
+function prefill(response){
+ $('#guest-name').value=response.wishName||response.name||'';
+ $('input[name="attendance"][value="'+(response.attendance==='no'?'no':'yes')+'"]').checked=true;
+ $('#guest-count').value=String(Math.min(4,Math.max(1,Number(response.pax||1))));
+ $('#guest-message').value=response.message||'';
+ syncAttendance();
+}
+if(savedResponse&&(!uidParam||savedResponse.uid===uidParam)){
+ prefill(savedResponse);
+ if(guestParam&&!savedResponse.wishName)$('#guest-name').value=guestParam;
+}
+
+async function lookupGuestByUid(uid){
+ if(!RSVP_ENDPOINT||!uid)return;
+ try{
+  const sep=RSVP_ENDPOINT.includes('?')?'&':'?';
+  const res=await fetch(`${RSVP_ENDPOINT}${sep}uid=${encodeURIComponent(uid)}&_t=${Date.now()}`,{method:'GET',cache:'no-store',headers:{Accept:'application/json'}});
+  if(!res.ok)return;
+  const data=await res.json();
+  if(!data||!data.found)return;
+  const officialName=(data.officialName||data.guestName||data.name||'').trim();
+  if(officialName){
+   originalGuestName=officialName;
+   $('#cover-guest').textContent=officialName;
+  }
+  const formName=(data.wishName||'').trim()||officialName;
+  if(formName)$('#guest-name').value=formName;
+  if(data.attendance==='attending'||data.attendance==='not_attending'){
+   $('input[name="attendance"][value="'+(data.attendance==='not_attending'?'no':'yes')+'"]').checked=true;
+   syncAttendance();
+  }
+  if(data.pax||data.guestCount){
+   const p=Number(data.pax||data.guestCount);
+   if(p>=1&&p<=4)$('#guest-count').value=String(p);
+  }
+  if(typeof data.message==='string'&&data.message.trim()){
+   $('#guest-message').value=data.message.trim();
+  }
+ }catch(err){console.warn('Guest UID lookup failed:',err)}
+}
+
+function renderWishes(){
+ const source=Array.isArray(remoteWishes)?remoteWishes:[...(savedResponse?.message?[savedResponse]:[]),...sampleWishes];
+ const rows=source.filter(row=>row&&typeof row.message==='string'&&row.message.trim().length>0);
+ const list=$('#wishes-list');
+ list.replaceChildren();
+ if(!rows.length){
+  const empty=document.createElement('p');
+  empty.className='wishes-empty';
+  empty.textContent='Belum ada ucapan. Jadilah yang pertama mengirimkan doa hangat untuk Jihan & Widi.';
+  list.append(empty);
+  $('#more-wishes').hidden=true;
+  return;
+ }
+ for(const row of rows.slice(0,visibleWishes)){
+  const article=document.createElement('article');
+  article.className='wish';
+  const head=document.createElement('div');
+  head.className='wish-heading';
+  const name=document.createElement('h4');
+  name.textContent=((row.wishName&&String(row.wishName).trim())||row.displayName||row.name||'Tamu').trim();
+  head.append(name);
+  if(row.date){
+   const d=new Date(row.date);
+   if(!Number.isNaN(d.getTime())){
+    const time=document.createElement('time');
+    time.dateTime=row.date;
+    time.textContent=d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
+    head.append(time);
+   }
+  }
+  const text=document.createElement('p');
+  text.textContent=row.message;
+  article.append(head,text);
+  list.append(article);
+ }
+ $('#more-wishes').hidden=rows.length<=visibleWishes;
+}
+
+async function fetchRemoteWishes(){
+ if(!RSVP_ENDPOINT){renderWishes();return}
+ try{
+  const sep=RSVP_ENDPOINT.includes('?')?'&':'?';
+  const res=await fetch(`${RSVP_ENDPOINT}${sep}_t=${Date.now()}`,{method:'GET',cache:'no-store',headers:{Accept:'application/json'}});
+  if(!res.ok)return;
+  const rawList=await res.json();
+  if(!Array.isArray(rawList))return;
+  const mapped=rawList.map(item=>({
+   uid:item.uid||item.id||'',
+   name:((item.wishName&&String(item.wishName).trim())||item.name||item.guestName||'Tamu').trim(),
+   message:String(item.message||item.rsvp_message||'').trim(),
+   date:item.createdAt||item.created_at||'',
+   attendance:(item.rsvpStatus==='attending'||item.attendance==='yes')?'yes':'no'
+  })).filter(item=>item.message.length>0);
+  remoteWishes=mapped;
+  try{localStorage.setItem(wishesCacheKey,JSON.stringify(mapped))}catch{}
+  renderWishes();
+ }catch(err){
+  console.warn('Could not fetch wishes from Google Sheet:',err);
+  renderWishes();
+ }
+}
+
+renderWishes();
+fetchRemoteWishes();
+if(uidParam)lookupGuestByUid(uidParam);
+
+$('#more-wishes').addEventListener('click',()=>{visibleWishes+=5;renderWishes()});
+
+$('#rsvp-form').addEventListener('submit',async event=>{
+ event.preventDefault();
+ const form=event.currentTarget;
+ if(!form.reportValidity())return;
+ const submit=form.querySelector('button[type="submit"]');
+ if(submit.disabled)return;
+
+ const values=new FormData(form);
+ const currentName=String(values.get('name')||'').trim();
+ const attendance=values.get('attendance')==='no'?'no':'yes';
+ const attending=attendance==='yes';
+ const pax=attending?Number(values.get('pax')||1):0;
+ const message=String(values.get('message')||'').trim();
+
+ if(!currentName){$('#guest-name').focus();return}
+
+ submit.disabled=true;
+ submit.textContent='Mengirim…';
+
+ const officialName=(originalGuestName||guestParam||'').trim();
+ const isNameChanged=Boolean(officialName&&officialName.toLowerCase()!==currentName.toLowerCase());
+ const activeUid=uidParam||(savedResponse?.uid&&(!officialName||savedResponse.originalName===officialName)?savedResponse.uid:undefined);
+
+ const payload={
+  uid:activeUid,
+  name:officialName||currentName,
+  guestName:officialName||currentName,
+  wishName:isNameChanged?currentName:'',
+  senderName:currentName,
+  attendance,
+  rsvpStatus:attending?'attending':'not_attending',
+  guestCount:pax,
+  guest_count:pax,
+  pax,
+  message,
+  rsvp_message:message
+ };
+
+ let returnedUid=activeUid||'';
+ if(RSVP_ENDPOINT){
+  try{
+   const res=await fetch(RSVP_ENDPOINT,{
+    method:'POST',
+    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify(payload)
+   });
+   if(!res.ok)throw new Error(`HTTP ${res.status}`);
+   const result=await res.json().catch(()=>({status:'success'}));
+   if(result&&result.status==='error')throw new Error(result.message||'Gagal menyimpan RSVP');
+   if(result?.data?.uid)returnedUid=String(result.data.uid);
+  }catch(err){
+   console.error('RSVP POST failed:',err);
+   showToast('Gagal mengirim konfirmasi. Mohon periksa koneksi dan coba lagi.');
+   submit.disabled=false;
+   submit.textContent='Kirim Konfirmasi';
+   return;
+  }
+ }
+
+ const response={
+  uid:returnedUid,
+  name:officialName||currentName,
+  originalName:officialName||currentName,
+  wishName:isNameChanged?currentName:'',
+  displayName:currentName,
+  attendance,
+  pax:attending?pax:1,
+  message,
+  date:new Date().toISOString()
+ };
+ savedResponse=response;
+ try{localStorage.setItem(storageKey,JSON.stringify(response))}catch{}
+
+ await fetchRemoteWishes();
+
+ $('#success-name').textContent=currentName;
+ $('#success-message').textContent=attending
+  ?'Kami sangat berbahagia dapat merayakan hari istimewa ini bersama Anda. Sampai jumpa di Cianjur!'
+  :'Terima kasih telah mengabarkan. Doa dan restu Anda sangat berarti bagi kami.';
+ form.hidden=true;
+ $('#rsvp-success').hidden=false;
+ $('#rsvp-success').focus({preventScroll:true});
+ showToast('Terima kasih! Konfirmasi kehadiran & ucapan Anda telah tersimpan.');
+ submit.disabled=false;
+ submit.textContent='Kirim Konfirmasi';
+});
+$('#edit-rsvp').addEventListener('click',()=>{$('#rsvp-success').hidden=true;$('#rsvp-form').hidden=false;$('#guest-name').focus({preventScroll:true})});
+
+$('#open-invitation').disabled=false;
+document.documentElement.dataset.invitationReady='true';
+window.dispatchEvent(new Event('wedding-ready'));
