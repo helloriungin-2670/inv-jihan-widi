@@ -19,8 +19,8 @@ export const wedding={
  rsvpEndpoint:'https://script.google.com/macros/s/AKfycbxMjx_ZEN0tLhMS-zV_BUWMTysz4cV_wjgWojTKH1YhBpLoETK4x_uZ5y9pH1Fp1Y0Z/exec'
 };
 export const photos=[
- {src:'assets/gallery-1.webp?v=20261219',alt:'Potret kebersamaan Jihan dan Widi'},
- {src:'assets/gallery-2.webp?v=20261219',alt:'Momen hangat Jihan dan Widi dalam doa'},
- {src:'assets/gallery-3.webp?v=20261219',alt:'Potret Jihan dan Widi menuju hari bahagia'}
+ {src:'assets/gallery-1.webp?v=20261226hd',alt:'Potret kebersamaan Jihan dan Widi'},
+ {src:'assets/gallery-2.webp?v=20261226hd',alt:'Momen hangat Jihan dan Widi dalam doa'},
+ {src:'assets/gallery-3.webp?v=20261226hd',alt:'Potret Jihan dan Widi menuju hari bahagia'}
 ];
 export const sampleWishes=[];
